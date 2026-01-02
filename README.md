@@ -23,14 +23,14 @@ Tired of filling that QEC form manually and clicking through every field? DashQE
 
 1. Login to the [Air University QEC Portal](https://portals.au.edu.pk/qec/login.aspx).
 2. Click the DashQEC extension button you pinned earlier.
-3.Select the default grade you want to assign to all courses.
-3. Click the Sync Portal button to load your current QEC data.
-4. Add exceptions, if needed — for example, giving an A grade to Quranic Studies.
-5. Click the Do the Thing button to start automation.
-6. Watch as DashQEC fills default grades for all courses while applying your exception grades to the specified courses and teachers.
-7. The extension will complete all three forms automatically, one by one.
-8. A progress bar shows real-time progress during automation.
-9. Once finished, click the View Report button to review all assigned grades.
+3. Select the default grade you want to assign to all courses.
+4. Click the Sync Portal button to load your current QEC data.
+5. Add exceptions, if needed — for example, giving an A grade to Quranic Studies.
+6. Click the Do the Thing button to start automation.
+7. Watch as DashQEC fills default grades for all courses while applying your exception grades to the specified courses and teachers.
+8. The extension will complete all three forms automatically, one by one.
+9. A progress bar shows real-time progress during automation.
+10. Once finished, click the View Report button to review all assigned grades.
 
 **Video guide:** https://youtu.be/IyT9lW9cul4
 ## Notes
