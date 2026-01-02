@@ -26,6 +26,7 @@ Tired of filling that QEC form manually and clicking through every field? DashQE
 3. Select the **default grade** that will be assigned to everyone except exceptions.
 4. Add **exceptions** if needed (e.g., give A to Probability and Statistics).
 5. Click **Do the thing** and let it run, it will fill and submit all forms automatically.
+
 **Video guide:** https://youtu.be/IyT9lW9cul4
 ## Notes
 - Make sure you are logged into the portal before starting automation.
