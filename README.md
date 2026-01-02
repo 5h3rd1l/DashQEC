@@ -24,7 +24,7 @@ Tired of filling that QEC form manually and clicking through every field? DashQE
 1. Sign in to your QEC portal at https://portals.au.edu.pk/qec/login.aspx.
 2. Click the DashQEC extension icon.
 3. Select the **default grade** that will be assigned to everyone except exceptions.
-4. Add **exceptions** if needed (e.g., give D to Calculus and Analytical Geometry).
+4. Add **exceptions** if needed (e.g., give A to Probability and Statistics).
 5. Click **Do the thing** and let it run, it will fill and submit all forms automatically.
 ## Notes
 - Make sure you are logged into the portal before starting automation.
