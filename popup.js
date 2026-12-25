@@ -145,57 +145,6 @@ async function startAutomation() {
     }
 }
 
-async function clearReport() {
-    // Removed confirm() for silent operation
-    await chrome.storage.local.set({ evaluationLog: [] });
-    showReport();
-}
-
-function downloadReport() {
-    chrome.storage.local.get(['evaluationLog'], (data) => {
-        const log = data.evaluationLog || [];
-        if (log.length === 0) {
-            console.log('No data to download');
-            return;
-        }
-
-        let csv = 'Time,Type,Subject/Teacher,Grade\n';
-        log.forEach(item => {
-            csv += `${item.time},${item.type},"${item.name}",${item.grade}\n`;
-        });
-
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `QEC_Report_${new Date().toLocaleDateString()}.csv`;
-        a.click();
-    });
-}
-
-async function showReport() {
-    chrome.storage.local.get(['evaluationLog'], (data) => {
-        const log = data.evaluationLog || [];
-        const container = document.getElementById('reportContent');
-        const modal = document.getElementById('reportModal');
-
-        if (log.length === 0) {
-            container.innerHTML = '<p style="text-align: center; color: #64748b;">No evaluations recorded yet.</p>';
-        } else {
-            container.innerHTML = log.map(item => `
-                <div style="padding: 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div style="font-weight: 600;">${item.name}</div>
-                        <div style="font-size: 0.75rem; color: #64748b;">${item.type} • ${item.time}</div>
-                    </div>
-                    <div style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold;">${item.grade}</div>
-                </div>
-            `).join('');
-        }
-        modal.style.display = 'flex';
-    });
-}
-
 async function syncAllForms() {
     const btn = document.getElementById('syncAllForms');
     const originalText = btn.textContent;
@@ -366,14 +315,7 @@ function saveSettings() {
 }
 
 function loadSettings() {
-    chrome.storage.local.get(['defaultGrade', 'exceptions', 'optionsMap', 'automationState', 'commentChoice', 'customComment'], (data) => {
-        const state = data.automationState || {};
-        if (state.isCompleted) {
-            showReport();
-            // Reset completion flag
-            chrome.storage.local.set({ automationState: { ...state, isCompleted: false } });
-        }
-
+    chrome.storage.local.get(['defaultGrade', 'exceptions', 'optionsMap', 'commentChoice', 'customComment'], (data) => {
         if (data.optionsMap) {
             optionsMap = data.optionsMap;
         }
