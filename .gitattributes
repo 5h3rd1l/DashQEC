@@ -1,0 +1,5 @@
+# Keep these out of "Download ZIP"; they stay in the repository
+.gitattributes export-ignore
+README.md export-ignore
+assets/Github* export-ignore
+assets/tmp* export-ignore
