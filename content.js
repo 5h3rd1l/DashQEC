@@ -177,7 +177,7 @@ async function runAutomation(pageType, data) {
     }
 
     // Process current item
-    const itemName = dropdown.options[1].text; // Always select the first available option (index 1, since 0 is "--Select--")
+    const itemName = realOptions(dropdown)[0].text; // Always take the first real item
     console.log(`Processing item: ${itemName} (${totalOptions} remaining)`);
 
     // Get grade for this item
@@ -209,8 +209,7 @@ function getDropdownElement(pageType) {
 
     if (!element) return null;
 
-    // Count actual options (excluding the first "--Select--" option)
-    const totalOptions = Array.from(element.options).filter(opt => opt.value && opt.value !== "0" && opt.text.trim() !== "").length;
+    const totalOptions = realOptions(element).length;
     
     return { element, totalOptions };
 }
@@ -275,88 +274,90 @@ async function fillForm(pageType, dropdown, gradeValue) {
     }
 }
 
+// Answers for the required open-ended questions (portal limit: 100 characters)
+const REMARKS = {
+    Teacher: {
+        q14: 'Clear explanations and good command of the subject.',
+        q15: 'More practical examples would be helpful.',
+        q16: 'Yes, I would.'
+    },
+    Course: {
+        q9: 'The lectures and coursework were well organized.',
+        q10: 'More hands-on practice and real-world examples.',
+        q11: 'Yes, I would.'
+    },
+    Online: {
+        q20: 'Great online experience'
+    }
+};
+
 async function fillTeacherForm(dropdown, grade) {
-    // Select first teacher
-    dropdown.selectedIndex = 1;
-    
-    // Trigger ASP.NET postback to load courses
-    if (typeof __doPostBack !== 'undefined') {
-        __doPostBack('ctl00$ContentPlaceHolder2$ddlTeacher', '');
-    }
-
-    // Wait for course dropdown to load
-    await sleep(1500);
-
-    // Fill radio buttons
-    const selector = "#ctl00_ContentPlaceHolder2_q{VAR}_{OPTION}";
-    for (let i = 1; i <= 16; i++) {
-        const el = document.querySelector(selector.replace("{VAR}", i).replace("{OPTION}", grade));
-        if (el) el.click();
-    }
-
-    // Fill text areas
-    const q20 = document.querySelector("#ctl00_ContentPlaceHolder2_q20");
-    const q21 = document.querySelector("#ctl00_ContentPlaceHolder2_q21");
-    if (q20) q20.value = "Excellent instruction";
-    if (q21) q21.value = "Very well organized";
-
-    // Submit form
-    await sleep(500);
-    const submitBtn = document.querySelector("#ctl00_ContentPlaceHolder2_btnSave");
-    if (submitBtn) {
-        console.log('Submitting teacher form...');
-        submitBtn.click();
-    }
+    // Picking a teacher reloads the course list, so wait for that too
+    const ready = await selectAndWait('ctl00_ContentPlaceHolder2_ddlTeacher', 'ctl00_ContentPlaceHolder2_ddlCourse');
+    if (!ready) return;
+    await answerAndSubmit('Teacher', 'ctl00_ContentPlaceHolder2_', grade);
 }
 
 async function fillOnlineForm(dropdown, grade) {
-    // Select first course
-    dropdown.selectedIndex = 1;
-    
-    // Trigger ASP.NET postback
-    if (typeof __doPostBack !== 'undefined') {
-        __doPostBack('ctl00$ContentPlaceHolder1$cmb_courses', '');
-    }
-
-    // Wait for form to load
-    await sleep(1500);
-
-    // Fill radio buttons
-    const selector = "#ctl00_ContentPlaceHolder1_q{VAR}_{OPTION}";
-    for (let i = 1; i <= 15; i++) {
-        const el = document.querySelector(selector.replace("{VAR}", i).replace("{OPTION}", grade));
-        if (el) el.click();
-    }
-
-    // Fill text area
-    const q20 = document.querySelector("#ctl00_ContentPlaceHolder1_q20");
-    if (q20) q20.value = "Great online experience";
-
-    // Submit form
-    await sleep(500);
-    const submitBtn = document.querySelector("#ctl00_ContentPlaceHolder1_btnSave");
-    if (submitBtn) {
-        console.log('Submitting online form...');
-        submitBtn.click();
-    }
+    const ready = await selectAndWait('ctl00_ContentPlaceHolder1_cmb_courses');
+    if (!ready) return;
+    await answerAndSubmit('Online', 'ctl00_ContentPlaceHolder1_', grade);
 }
 
 async function fillCourseForm(dropdown, grade) {
-    // Select first course
-    dropdown.selectedIndex = 1;
+    const ready = await selectAndWait('ctl00_ContentPlaceHolder2_cmb_courses');
+    if (!ready) return;
+    await answerAndSubmit('Course', 'ctl00_ContentPlaceHolder2_', grade);
+}
 
-    // Fill radio buttons
-    const selector = "#ctl00_ContentPlaceHolder2_q{VAR}_{OPTION}";
-    for (let i = 1; i <= 12; i++) {
-        const el = document.querySelector(selector.replace("{VAR}", i).replace("{OPTION}", grade));
-        if (el) el.click();
+// Options that are real items, not the "---Select---" placeholder
+function realOptions(select) {
+    return Array.from(select.options).filter(opt =>
+        opt.value && opt.value !== '0' && !opt.value.includes('Select') && opt.text.trim() !== '');
+}
+
+// Select the first item and wait for the ASP.NET partial postback to finish.
+// The change event runs the page's own onchange handler; __doPostBack itself
+// is not reachable from a content script.
+async function selectAndWait(dropdownId, dependentId) {
+    const dropdown = document.getElementById(dropdownId);
+    dropdown.value = realOptions(dropdown)[0].value;
+    dropdown.dispatchEvent(new Event('change', { bubbles: true }));
+
+    for (let waited = 0; waited < 20000; waited += 250) {
+        await sleep(250);
+        // The UpdatePanel replaces the dropdown node when the response arrives
+        const fresh = document.getElementById(dropdownId);
+        if (!fresh || fresh === dropdown) continue;
+        if (!dependentId) return true;
+
+        const dependent = document.getElementById(dependentId);
+        const options = dependent ? realOptions(dependent) : [];
+        if (options.length > 0) {
+            dependent.value = options[0].value;
+            return true;
+        }
     }
 
-    // Submit form
+    console.log(`Portal did not respond after selecting from ${dropdownId}`);
+    updateDebugOverlay('Portal did not respond. Reload the page to retry.');
+    return false;
+}
+
+async function answerAndSubmit(pageType, prefix, grade) {
+    // Radio ids end in _1.._4 (A-D). Matching on the suffix covers any number of questions.
+    document.querySelectorAll(`input[type="radio"][id^="${prefix}q"][id$="_${grade}"]`)
+        .forEach(radio => radio.click());
+
+    document.querySelectorAll(`textarea[id^="${prefix}q"]`).forEach(box => {
+        box.value = REMARKS[pageType][box.id.slice(prefix.length)] || 'Good';
+        box.dispatchEvent(new Event('input', { bubbles: true })); // updates the character counter
+    });
+
     await sleep(500);
-    const submitBtn = document.querySelector("#ctl00_ContentPlaceHolder2_btnSave");
+    const submitBtn = document.getElementById(`${prefix}btnSave`);
     if (submitBtn) {
-        console.log('Submitting course form...');
+        console.log(`Submitting ${pageType} form...`);
         submitBtn.click();
     }
 }
