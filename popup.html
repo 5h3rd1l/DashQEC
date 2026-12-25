@@ -207,6 +207,18 @@
     </div>
 
     <div class="section">
+        <span class="label">Comment</span>
+        <select id="comment">
+            <option value="Nil" selected>Nil</option>
+            <option value="Good">Good</option>
+            <option value="Satisfactory">Satisfactory</option>
+            <option value="Excellent">Excellent</option>
+            <option value="custom">Custom...</option>
+        </select>
+        <input id="customComment" class="hidden" type="text" maxlength="100" placeholder="Type your comment (max 100 characters)" style="box-sizing: border-box; margin-top: 8px;">
+    </div>
+
+    <div class="section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <span class="label" style="margin: 0;">Exceptions</span>
             <button id="syncAllForms" style="background: none; border: none; color: var(--subtext); font-size: 11px; cursor: pointer; text-decoration: underline;">Sync Portal</button>

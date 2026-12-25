@@ -39,6 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('syncAllForms').addEventListener('click', syncAllForms);
     document.getElementById('startAutoFill').addEventListener('click', startAutomation);
     document.getElementById('grade').addEventListener('change', saveSettings);
+    document.getElementById('comment').addEventListener('change', () => {
+        toggleCustomComment();
+        saveSettings();
+    });
+    document.getElementById('customComment').addEventListener('input', saveSettings);
     
     document.getElementById('showReportBtn').addEventListener('click', () => {
         chrome.tabs.create({ url: chrome.runtime.getURL('report.html') });
@@ -337,6 +342,11 @@ function addExceptionRow(category = 'Course', name = '', grade = '2') {
     list.appendChild(row);
 }
 
+function toggleCustomComment() {
+    const isCustom = document.getElementById('comment').value === 'custom';
+    document.getElementById('customComment').classList.toggle('hidden', !isCustom);
+}
+
 function saveSettings() {
     const defaultGrade = document.getElementById('grade').value;
     const exceptions = [];
@@ -350,11 +360,13 @@ function saveSettings() {
     });
 
     console.log('Saving settings:', { defaultGrade, exceptions });
-    chrome.storage.local.set({ defaultGrade, exceptions, enableReport: true });
+    const commentChoice = document.getElementById('comment').value;
+    const customComment = document.getElementById('customComment').value;
+    chrome.storage.local.set({ defaultGrade, exceptions, commentChoice, customComment, enableReport: true });
 }
 
 function loadSettings() {
-    chrome.storage.local.get(['defaultGrade', 'exceptions', 'optionsMap', 'enableReport', 'automationState'], (data) => {
+    chrome.storage.local.get(['defaultGrade', 'exceptions', 'optionsMap', 'automationState', 'commentChoice', 'customComment'], (data) => {
         const state = data.automationState || {};
         if (state.isCompleted) {
             showReport();
@@ -368,10 +380,11 @@ function loadSettings() {
         if (data.defaultGrade) {
             document.getElementById('grade').value = data.defaultGrade;
         }
-        if (data.enableReport !== undefined) {
-            document.getElementById('enableReport').checked = data.enableReport;
-            document.getElementById('viewReport').style.display = data.enableReport ? 'block' : 'none';
+        if (data.commentChoice) {
+            document.getElementById('comment').value = data.commentChoice;
         }
+        document.getElementById('customComment').value = data.customComment || '';
+        toggleCustomComment();
         if (data.exceptions) {
             data.exceptions.forEach(ex => addExceptionRow(ex.category, ex.name, ex.grade));
         }

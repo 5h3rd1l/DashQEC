@@ -25,7 +25,7 @@ Tired of filling that QEC form manually and clicking through every field? DashQE
 2. Click the DashQEC extension button you pinned earlier.
 3. Select the default grade you want to assign to all courses.
 4. Click the Sync Portal button to load your current QEC data.
-5. Add exceptions, if needed — for example, giving an A grade to Quranic Studies.
+5. Pick the comment for the written questions (default is `Nil`, or type your own), then add exceptions if needed — for example, giving an A grade to Quranic Studies.
 6. Click the Do the Thing button to start automation.
 7. Watch as DashQEC fills default grades for all courses while applying your exception grades to the specified courses and teachers.
 8. The extension will complete all three forms automatically, one by one.

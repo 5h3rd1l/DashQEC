@@ -274,22 +274,12 @@ async function fillForm(pageType, dropdown, gradeValue) {
     }
 }
 
-// Answers for the required open-ended questions (portal limit: 100 characters)
-const REMARKS = {
-    Teacher: {
-        q14: 'Clear explanations and good command of the subject.',
-        q15: 'More practical examples would be helpful.',
-        q16: 'Yes, I would.'
-    },
-    Course: {
-        q9: 'The lectures and coursework were well organized.',
-        q10: 'More hands-on practice and real-world examples.',
-        q11: 'Yes, I would.'
-    },
-    Online: {
-        q20: 'Great online experience'
-    }
-};
+// Text for the open-ended boxes, as chosen in the popup (portal limit: 100 characters)
+async function getComment() {
+    const { commentChoice, customComment } = await chrome.storage.local.get(['commentChoice', 'customComment']);
+    const text = commentChoice === 'custom' ? customComment : commentChoice;
+    return (text || '').trim().slice(0, 100) || 'Nil';
+}
 
 async function fillTeacherForm(dropdown, grade) {
     // Picking a teacher reloads the course list, so wait for that too
@@ -349,8 +339,9 @@ async function answerAndSubmit(pageType, prefix, grade) {
     document.querySelectorAll(`input[type="radio"][id^="${prefix}q"][id$="_${grade}"]`)
         .forEach(radio => radio.click());
 
+    const comment = await getComment();
     document.querySelectorAll(`textarea[id^="${prefix}q"]`).forEach(box => {
-        box.value = REMARKS[pageType][box.id.slice(prefix.length)] || 'Good';
+        box.value = comment;
         box.dispatchEvent(new Event('input', { bubbles: true })); // updates the character counter
     });
 
